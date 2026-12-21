@@ -33,11 +33,10 @@
       const cupRes = await db.from('tournaments')
         .select('id,status,current_round,created_at')
         .eq('status','live')
-        .order('created_at',{ascending:false})
-        .limit(1);
+        .order('created_at',{ascending:false});
       if (cupRes.error) throw cupRes.error;
 
-      const cup = cupRes.data?.[0];
+      const cup = HubCompetition.selectLive(cupRes.data,new URLSearchParams(location.search).get('tournament'));
       if (!cup) return;
 
       const roundRes = await db.from('rating_rounds')

@@ -20,7 +20,7 @@
   function closeProfileSourceOverlay(profileTarget) {
     if (!profileTarget) return;
 
-    const explicitOverlay = profileTarget.closest([
+    const explicitOverlay = profileTarget.closest('#cupPlayerDetailModal,#teamDetailModal,#cupTeamDetailModal') || profileTarget.closest([
       '.v3-modal-backdrop',
       '.modal-backdrop',
       '.modal-overlay',
@@ -38,7 +38,9 @@
       if (closeButton) {
         try { closeButton.click(); } catch (_) {}
       }
-      if (explicitOverlay.isConnected) explicitOverlay.remove();
+      if (explicitOverlay.matches('#cupPlayerDetailModal,#teamDetailModal,#cupTeamDetailModal')) {
+        explicitOverlay.hidden = true;
+      } else if (explicitOverlay.isConnected) explicitOverlay.remove();
     }
 
     // Cup/team detail cards have existed under a few different ids/classes over time.
@@ -46,13 +48,12 @@
     document.querySelectorAll([
       '#v3CupDetailModal',
       '#cupDetailModal',
-      '#teamDetailModal',
       '#v3TeamDetailModal',
       '[data-cup-detail-modal]',
       '[data-team-detail-modal]'
     ].join(',')).forEach(node => node.remove());
 
-    const visibleModal = document.querySelector('.v3-modal-backdrop,.modal-backdrop,.modal-overlay,[class*="modal-backdrop"]');
+    const visibleModal = document.querySelector('.v3-modal-backdrop:not([hidden]),.modal-backdrop:not([hidden]),.modal-overlay:not([hidden])');
     if (!visibleModal) {
       document.body.classList.remove('modal-open', 'no-scroll', 'overflow-hidden');
       if (document.body.style.overflow === 'hidden') document.body.style.removeProperty('overflow');
@@ -134,7 +135,8 @@
     return null;
   }
 
-  async function renderPublicLiveProfile(name) {
+  let activeRequest = 0;
+  async function renderPublicLiveProfile(name,ticket) {
     const requested = String(name || '').trim();
     if (!requested) throw new Error('Kein Spieler ausgewählt.');
     if (!originalRenderProfileLive) throw new Error('Live-Profilrenderer ist nicht verfügbar.');
@@ -143,18 +145,11 @@
     setGate('loading', 'Profil wird geladen …', 'Es werden ausschließlich die aktuellen Live-Daten geladen.');
 
     const gp = await waitForGlobalPlayer(requested);
+    if (ticket !== activeRequest) return;
     if (!gp) throw new Error(`Live-Profil für ${requested} wurde nicht gefunden.`);
 
-    const hadPlayer = !!live.player;
-    const previousPlayer = live.player;
-    if (!hadPlayer) live.player = {id:'__public_viewer__', current_name:'', avatar_pixels:null};
-
-    try {
-      await originalRenderProfileLive(gp.current_name);
-    } finally {
-      if (!hadPlayer) live.player = previousPlayer || null;
-    }
-
+    await originalRenderProfileLive(gp.current_name);
+    if (ticket !== activeRequest) return;
     const shownName = normalize(profileName()?.textContent);
     if (shownName !== normalize(gp.current_name)) throw new Error('Das Live-Profil konnte nicht bestätigt werden.');
 
@@ -167,14 +162,7 @@
     core.renderProfileLive = async name => {
       const requested = String(name || '').trim();
       const gp = await waitForGlobalPlayer(requested, 1800);
-      const hadPlayer = !!live.player;
-      const previousPlayer = live.player;
-      if (!hadPlayer) live.player = {id:'__public_viewer__', current_name:'', avatar_pixels:null};
-      try {
-        await originalRenderProfileLive(gp?.current_name || requested);
-      } finally {
-        if (!hadPlayer) live.player = previousPlayer || null;
-      }
+      await originalRenderProfileLive(gp?.current_name || requested);
       clearGate();
     };
   }
@@ -192,7 +180,9 @@
 
     closeProfileSourceOverlay(profileTarget);
 
-    renderPublicLiveProfile(name).catch(error => {
+    const ticket=++activeRequest;
+    renderPublicLiveProfile(name,ticket).catch(error => {
+      if(ticket!==activeRequest||location.hash!=='#profile')return;
       console.error('[The HUB] Live profile failed', error);
       setGate('error', 'Profil konnte nicht geladen werden', error?.message || 'Die Live-Daten sind gerade nicht verfügbar.');
       showProfilePage();
@@ -201,7 +191,7 @@
 
   // A static/demo profile must never be shown as a fallback.
   window.addEventListener('hashchange', () => {
-    if (location.hash !== '#profile') return;
+    if (location.hash !== '#profile') { ++activeRequest; clearGate(); return; }
     const page = profilePage();
     if (!page || page.classList.contains('hub-profile-live-loading')) return;
     const current = normalize(profileName()?.textContent);

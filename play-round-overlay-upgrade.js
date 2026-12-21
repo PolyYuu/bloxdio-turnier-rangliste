@@ -97,12 +97,11 @@
     if (!monitorDb) throw new Error('Live-Datenbank ist nicht verfügbar.');
 
     const cupResult = await monitorDb.from('tournaments')
-      .select('id,name,status,current_round,created_at')
+      .select('id,name,mode,status,current_round,created_at')
       .eq('status','live')
-      .order('created_at',{ascending:false})
-      .limit(1);
+      .order('created_at',{ascending:false});
     if (cupResult.error) throw cupResult.error;
-    const cup = cupResult.data?.[0];
+    const cup = HubCompetition.selectLive(cupResult.data,new URLSearchParams(location.search).get('tournament'));
     if (!cup) throw new Error('Kein Live-Cup gefunden.');
     liveTournamentId = cup.id;
 
@@ -113,18 +112,8 @@
     if (teamsResult.error) throw teamsResult.error;
     if (playersResult.error) throw playersResult.error;
 
-    const teams = teamsResult.data || [];
-    const players = playersResult.data || [];
-    let events = [];
-    if (players.length) {
-      const eventResult = await monitorDb.from('events')
-        .select('player_id,round,type,created_at')
-        .in('player_id',players.map(player => player.id))
-        .lte('round',round)
-        .order('created_at');
-      if (eventResult.error) throw eventResult.error;
-      events = eventResult.data || [];
-    }
+    const {teams,players}=HubCompetition.playRoster(cup,teamsResult.data||[],playersResult.data||[]);
+    const events=await HubCompetition.eventsFor(monitorDb,players,round);
 
     return {
       cup,
@@ -445,9 +434,8 @@
       const cupResult = await monitorDb.from('tournaments')
         .select('id,status,created_at')
         .eq('status','live')
-        .order('created_at',{ascending:false})
-        .limit(1);
-      const cup = cupResult.data?.[0];
+        .order('created_at',{ascending:false});
+      const cup = HubCompetition.selectLive(cupResult.data,new URLSearchParams(location.search).get('tournament'));
       if (!cup) return;
       liveTournamentId = cup.id;
       if (wasOverlaySeen(cup.id,1)) return;

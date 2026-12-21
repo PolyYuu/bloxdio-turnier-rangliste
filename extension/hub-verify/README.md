@@ -1,30 +1,42 @@
-# HUB Verify — validated v1.0.1
+# HUB Verify 1.0.13 — persistent LiveSync transport hardening
 
-HUB Verify is the Manifest V3 bridge between HUB Survival Games and Bloxd.io.
+Based on the real-world-tested HUB Verify 1.0.11 identity/UI build. Version 1.0.12 is intentionally skipped because its pointer-lock experiment was not retained for the final flow.
 
-## Validated capabilities
+## What changed
 
-- Passive account verification through Bloxd registration markers
-- Tournament LiveSync relay for `BEGIN`, `PLAYER`, `KILL`, `DM`, `WIN`, snapshot, `END` and `CANCEL` markers
-- Snapshot buffering and reconciliation upload
-- 30-second Bloxd heartbeat
-- Silent removal of technical `HUBSYNC` carrier lines
-- DE/EN/FR popup UI and local diagnostic counters
-- No Tampermonkey dependency
+Tournament LiveSync events now use a persistent local outbox before upload. A transient HTTP/network failure no longer depends on Bloxd rendering the same marker again.
 
-The end-to-end-tested pair is HUB Verify `v1.0.1` plus Bloxd World Code LiveSync `v3.2`. The World Code is not published here because it contains the private tournament-event signing key.
+- Live events are stored locally before the upload attempt.
+- Failed non-terminal uploads retry automatically with bounded exponential backoff.
+- Queue order is preserved so a later KILL/DM/WIN cannot overtake an earlier BEGIN/PLAYER event.
+- Completed uploads are deduplicated locally; backend event-id idempotency remains the second protection layer.
+- Snapshot assembly is persisted in chrome.storage.local instead of service-worker memory.
+- SNAPBEGIN/SNAPPLAYER state survives a service-worker restart.
+- A completed snapshot remains recoverable while its upload is pending or retrying.
+- Concurrent event/storage updates are serialized so fast event clusters cannot overwrite queue state.
+- The Bloxd content script now hands live markers to the service worker in order and retries the handoff until the worker has accepted them.
+- The popup shows queued/rejected transport state and accurately states that queued data is retried automatically.
+- Resetting diagnostic counters does not delete queued gameplay events.
 
-## Install for development
+Signed Identity V2, registration behavior, HUB logo, PLAY notice placement and the existing World Code protocol are otherwise unchanged. No new Chrome permissions were added.
 
-1. Extract `HUB-Verify-v1.0.1.zip` or use this folder.
-2. Open `chrome://extensions` in Chrome.
-3. Enable **Developer mode**.
-4. Click **Load unpacked**.
-5. Select the extracted extension folder.
-6. Reload any already-open Bloxd tab so Chrome injects the current content script.
+## Install / update
 
-## Security model
+Use the same unpacked extension directory that currently contains HUB Verify 1.0.11. Replace its files with the contents of this package, then use Reload on the existing HUB Verify entry in chrome://extensions. Refresh open Bloxd / PLAY tabs. Do not remove the existing extension first and do not run two copies at once.
 
-The extension can be installed by any player for account verification. Tournament events are only sent to the Bloxd account that an in-game admin selected as the active relay. Repeated delivery of the same event ID is deduplicated by the backend.
+The popup should show v1.0.13.
 
-Do not add the World Code signing key or an unredacted World Code package to this public repository.
+## Validation performed before packaging
+
+- JavaScript syntax checks for every extension JS file.
+- Persistent single-event retry across a simulated service-worker restart.
+- Persistent snapshot assembly across a simulated restart.
+- Failed snapshot upload retains the full snapshot and retries successfully.
+- 50 concurrent event enqueues retain all 50 queue entries and diagnostic observations.
+- FIFO test confirms later events do not overtake a failed earlier event.
+- Duplicate while queued / duplicate after success does not create a second local queue item.
+- Invalid-signature HTTP 401 is retained as a rejected diagnostic item rather than retried forever.
+- Server-side processing error returned as HTTP 400 remains retryable rather than being silently discarded.
+- Service-worker integration path, diagnostics response, safe counter reset and heartbeat-triggered retry all pass.
+
+World Code stays on the separately tested LiveSync v3.6.3 Persistent Relay build.

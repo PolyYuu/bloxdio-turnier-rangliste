@@ -1,0 +1,40 @@
+/* CUP results, player selection and narrow layouts */
+body:not(.hub-admin-ready) :is(#adminLaunchButton,#profileAdminButton,[data-page="admin"]){display:none!important}
+#cupFeedback{display:flex;align-items:center;justify-content:space-between;padding:18px 22px}
+#cupSummary:not(.is-live) .status-chip i{background:#baa3ff;box-shadow:none}
+.hub-results{display:grid;gap:14px;padding:20px 24px 24px}
+.hub-results h3{margin:5px 0 0;font-size:clamp(17px,2vw,24px);letter-spacing:-.03em;overflow-wrap:anywhere}
+.hub-results p{margin:0;color:#c3b9df;font-size:13px;font-weight:600;line-height:1.55}
+.hub-cup-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hub-podium>div{display:grid;grid-template-columns:30px 34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #ffffff14;font-size:14px}
+.hub-podium img{width:34px;height:34px;border-radius:7px;image-rendering:pixelated}
+.hub-podium strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-podium span{color:#c3b9df;font-weight:800}
+.hub-podium>div:first-child :is(span,b){color:#ffd35c}
+.hub-slot{margin:12px 0}
+.hub-slot input{width:100%;margin-top:5px;min-height:44px}
+.hub-mates:not(:empty){display:grid;gap:4px;padding:6px;max-height:160px;overflow:auto;background:#170f31;border-radius:8px}
+.hub-mates button{text-align:left;padding:10px;background:#ffffff09;color:#fff;border:1px solid #ffffff0f;border-radius:5px;cursor:pointer}
+.hub-mates button:hover,.hub-mates button:focus-visible{background:#523290}
+#v3RegisterLive button:disabled{opacity:.55;cursor:default}
+.round-card{text-align:left;color:inherit;cursor:pointer}
+.round-card > span:last-child{margin-top:5px}
+[data-page="cup"] select{max-width:100%}
+#v3AdminCupSelect{max-width:100%}
+#hubPendingPage .hub-pending-verify-button{text-decoration:none}
+#verifyGuide{max-width:min(91vw,490px);background:#150e2a;color:#fff;border:1px solid #7550cd;border-radius:16px;padding:25px;line-height:1.6}
+#verifyGuide li+li{margin-top:12px}
+#verifyGuide::backdrop{background:#050013c7}
+@media(max-width:1080px){
+  .header-actions #loginDemoButton{display:inline-flex!important;min-height:36px;padding:8px 11px;font-size:12px}
+}
+@media(max-width:760px){
+  .app-shell,.app-shell .page,.overview-grid,.overview-grid>*,.cup-selector,.cup-selector select,.hero-copy,.upcoming-grid,.upcoming-grid>*,.v3-upcoming-left,.ranking-panel{min-width:0;max-width:100%}
+  .site-header .header-actions{gap:6px;min-width:0}
+  .site-header .header-actions #loginDemoButton{max-width:27vw;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hub-results{padding:16px}
+  .hub-podium>div{gap:8px;font-size:13px}
+  .cup-tabs.featured-tabs{display:flex;flex-wrap:wrap}
+  .cup-tabs.featured-tabs button{font-size:12px}
+  .v3-modal{max-height:90dvh;overflow-y:auto}
+}

@@ -187,10 +187,10 @@
   window.addEventListener('focus', installPlayNavigation);
   window.addEventListener('hub:registration-status-changed', installPlayNavigation);
 
-  load('pending-hub-core.js?v=20260915b', () => {
+  load('pending-hub-core.js?v=2', () => {
     installPendingPublicProfileAccess();
     installPlayNavigation();
-    load('profile-live-guard.js?v=20260920audit1', () => {
+    load('profile-live-guard.js?v=2', () => {
       load('admin-pending-reset.js?v=20260915');
     });
   });

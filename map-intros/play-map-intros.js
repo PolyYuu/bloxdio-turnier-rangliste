@@ -97,7 +97,7 @@
   }
 
   async function isParticipantOfLiveTournament(tournamentId) {
-    if (!tournamentId) return false;
+    if (!tournamentId || HubCompetition.isFixture(tournamentId)) return false;
     try {
       const { data: { session } } = await db.auth.getSession();
       if (!session) return false;

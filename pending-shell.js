@@ -98,7 +98,7 @@
       <p class="hub-pending-instant-browser">${t.browser}</p>
       <div class="hub-pending-instant-actions">
         <button type="button" class="hub-pending-instant-button tutorial" data-hub-pending-tutorial>${t.tutorial}</button>
-        <a class="hub-pending-instant-button primary" href="downloads/HUB-Verify-v1.0.1.zip" download>${t.download}</a>
+        <a class="hub-pending-instant-button primary" href="downloads/HUB-Verify-v1.0.13.zip" download>${t.download}</a>
         <a class="hub-pending-instant-button bloxd" href="https://bloxd.io/" target="_blank" rel="noopener noreferrer">${t.bloxd}</a>
       </div>
       <p class="hub-pending-instant-note">${t.note}</p>`;

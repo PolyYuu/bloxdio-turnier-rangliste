@@ -2,12 +2,13 @@
   "manifest_version": 3,
   "name": "HUB Verify",
   "short_name": "HUB Verify",
-  "version": "1.0.9",
+  "version": "1.0.13",
   "description": "Passive Bloxd.io verification and tournament live-sync bridge for HUB Survival Games.",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage",
-    "tabs"
+    "tabs",
+    "alarms"
   ],
   "host_permissions": [
     "https://bloxd.io/*",
@@ -18,7 +19,7 @@
     "service_worker": "service-worker.js"
   },
   "action": {
-    "default_title": "HUB Verify · Passive Bridge",
+    "default_title": "HUB Verify \u00b7 Passive Bridge",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "assets/hub-logo.png",
@@ -33,6 +34,7 @@
         "https://bloxd.io/*"
       ],
       "js": [
+        "content/identity-client.js",
         "content/bloxd-content.js"
       ],
       "run_at": "document_start",

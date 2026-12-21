@@ -56,7 +56,7 @@
   let tutorialStep = 0;
   const t = (k,...args)=>{const v=I18N[lang]?.[k]??I18N.de[k]??k;return typeof v==='function'?v(...args):v;};
 
-  function detectLanguage(){const raw=String(localStorage.getItem('hub_language')||localStorage.getItem('hubLang')||navigator.language||'de').toLowerCase();return raw.startsWith('fr')?'fr':raw.startsWith('en')?'en':'de';}
+  function detectLanguage(){const raw=String(localStorage.getItem('sg-lang')||localStorage.getItem('hub_language')||localStorage.getItem('hubLang')||navigator.language||'de').toLowerCase();return raw.startsWith('fr')?'fr':raw.startsWith('en')?'en':'de';}
   function cleanShort(v){return String(v||'').toUpperCase().replace(/[\s-]+/g,'').replace(/[^A-Z0-9]/g,'');}
   function show(text,type=''){const el=$('#message');el.textContent=text;el.className=`message ${type}`.trim();}
 
@@ -76,7 +76,7 @@
   function closeTutorial(){$('#verifyTutorial').classList.add('hidden');document.body.style.overflow='';$('#tutorialTrigger').focus();}
 
   function setLanguage(next){
-    lang=['de','en','fr'].includes(next)?next:'de';localStorage.setItem('hub_language',lang);localStorage.setItem('hubLang',lang);document.documentElement.lang=lang;document.title=t('title');
+    lang=['de','en','fr'].includes(next)?next:'de';localStorage.setItem('sg-lang',lang);localStorage.setItem('hub_language',lang);localStorage.setItem('hubLang',lang);document.documentElement.lang=lang;document.title=t('title');
     $$('[data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
     $('#backHub').textContent=t('back');$('#eyebrow').textContent=t('eyebrow');$('#title').textContent=t('heading');$('#intro').textContent=t('intro');$('#tabBloxd').textContent=t('tabBloxd');$('#registrationCodeLabel').textContent=t('codeLabel');$('#registrationCode').placeholder=t('codePlaceholder');$('#passwordLabel').textContent=t('password');$('#passwordRepeatLabel').textContent=t('passwordRepeat');$('#submitBloxd').textContent=t('createAccount');$('#getBloxdCode').textContent=t('getCode');$('#bloxdHelp').innerHTML=t('bloxdHelp').replace('/register','<strong>/register</strong>');renderTutorial();
   }

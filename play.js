@@ -349,6 +349,7 @@
     }
   }
 
+  let playUser=null;
   async function ensurePlayAccess() {
     try {
       const {data:{session}} = await db.auth.getSession();
@@ -361,6 +362,12 @@
         location.replace("index.html#pending");
         return false;
       }
+      const current=await db.auth.getSession();
+      if(current.data?.session?.user?.id!==session.user.id){
+        location.replace("index.html#overview");
+        return false;
+      }
+      playUser=session.user.id;
       myGlobalPlayerId = data;
       return true;
     } catch (_) {
@@ -373,10 +380,14 @@
     const requested = new URLSearchParams(location.search).get("tournament");
     const {data,error} = await db.from("tournaments").select("*").order("created_at",{ascending:false});
     if (error) throw error;
-    const requestedCup = requested ? (data || []).find(item => item.id === requested) : null;
-    tournament = requestedCup?.status === "live"
-      ? requestedCup
-      : (data || []).find(item => item.status === "live") || null;
+    const next = HubCompetition.selectLive(data,requested);
+    if (tournament?.id !== next?.id) {
+      latestFinalizedRound=0;
+      initializedFinalizedRound=false;
+      overlay.hidden=true;
+      closeTeamProfile();
+    }
+    tournament=next;
   }
 
   async function clearCupData() {
@@ -409,19 +420,10 @@
     if (roundRes.error) throw roundRes.error;
 
     tournament = tRes.data;
-    teams = teamRes.data || [];
-    players = playerRes.data || [];
+    if (tournament.status !== "live") {tournament=null;await clearCupData();return;}
+    ({teams,players}=HubCompetition.playRoster(tournament,teamRes.data||[],playerRes.data||[]));
 
-    if (players.length) {
-      const eventRes = await db.from("events")
-        .select("id,player_id,round,type,points,created_at")
-        .in("player_id", players.map(player => player.id))
-        .order("created_at");
-      if (eventRes.error) throw eventRes.error;
-      events = eventRes.data || [];
-    } else {
-      events = [];
-    }
+    events=await HubCompetition.eventsFor(db,players);
 
     const gpIds = [...new Set(players.map(player => player.global_player_id).filter(Boolean))];
     globalPlayers = new Map();
@@ -495,8 +497,9 @@
     window.dispatchEvent(new CustomEvent("hub:round-overlay-open", {detail:{round}}));
   }
 
+  let refreshAgain=false;
   async function refresh() {
-    if (refreshing) return;
+    if (refreshing) {refreshAgain=true;return;}
     refreshing = true;
     try {
       const hasIdentity = await loadIdentity();
@@ -507,6 +510,7 @@
       renderRankSide(tournament ? "not-participant" : "no-live-cup");
     } finally {
       refreshing = false;
+      if(refreshAgain){refreshAgain=false;scheduleRefresh();}
     }
   }
 
@@ -521,7 +525,15 @@
       channel.on("postgres_changes",{event:"*",schema:"public",table},scheduleRefresh);
     });
     channel.subscribe();
-    setInterval(scheduleRefresh,3500);
+    setInterval(()=>{if(!document.hidden)scheduleRefresh();},5000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleRefresh();});
+    db.auth.onAuthStateChange((event,session)=>{
+      if(event==="SIGNED_OUT"||session?.user?.id!==playUser){
+        document.getElementById("bloxdFrame")?.removeAttribute("src");
+        sideContent.replaceChildren();overlay.hidden=true;
+        location.replace("index.html#overview");
+      }
+    });
   }
 
   $("#fullscreenButton")?.addEventListener("click", async () => {
@@ -591,7 +603,9 @@
   (async () => {
     const allowed = await ensurePlayAccess();
     if (!allowed) return;
-    await refresh();
     subscribeRealtime();
+    const frame=document.getElementById("bloxdFrame");
+    if(frame)frame.src=frame.dataset.gameUrl;
+    await refresh();
   })();
 })();

@@ -438,7 +438,7 @@
           <p>${t('bridgeText')}</p>
           <p class="hub-pending-browser-note">${t('bridgeBrowser')}</p>
           <div class="hub-pending-verify-actions">
-            <button type="button" class="hub-pending-verify-button muted">${t('bridgeDownload')}</button>
+            <a class="hub-pending-verify-button muted" download href="downloads/HUB-Verify-v1.0.13.zip">${t('bridgeDownload')} · 1.0.13</a>
             <a class="hub-pending-verify-button primary" href="https://bloxd.io/play/classic_playerSchematic%7CtAblSWG4Pqc09SRAM8PS6/1" target="_blank" rel="noopener noreferrer">${t('bridgeOpenBloxd')}</a>
           </div>
           <p class="hub-pending-route-note">${t('bridgeNote')}</p>
@@ -715,6 +715,18 @@
   }
 
   injectStyles();
+  document.addEventListener('click',e=>{
+    if(!e.target.closest?.('#hubPendingPage .hub-pending-tutorial-pill'))return;
+    const guide=document.createElement('dialog');guide.id='verifyGuide';
+    const tips={
+      de:['Lade HUB Verify herunter und entpacke die ZIP-Datei.','Öffne chrome://extensions und aktiviere den Entwicklermodus. Wähle „Entpackte Erweiterung laden“ und den Ordner mit manifest.json.','Öffne Bloxd.io im selben Browserprofil mit deinem ursprünglichen Spielkonto. Der HUB aktualisiert die Freigabe automatisch. Teile deinen Code mit niemandem.','Schließen'],
+      en:['Download HUB Verify and unzip it.','Open chrome://extensions, enable Developer mode, select “Load unpacked” and choose the folder containing manifest.json.','Open Bloxd.io in the same browser profile with your original game account. The HUB checks your status automatically. Keep your code private.','Close'],
+      fr:['Télécharge HUB Verify et décompresse le fichier ZIP.','Ouvre chrome://extensions, active le mode développeur et charge le dossier contenant manifest.json comme extension non empaquetée.','Ouvre Bloxd.io dans le même profil de navigateur avec ton compte de jeu initial. Le HUB vérifie ton statut automatiquement. Garde ton code secret.','Fermer']
+    };
+    const [a,b,c,ok]=tips[document.documentElement.lang]||tips.en;
+    guide.innerHTML=`<h2>HUB Verify · 1.0.13</h2><ol><li>${a}</li><li>${b}</li><li>${c}</li></ol><form method="dialog"><button class="secondary-button">${ok}</button></form>`;
+    guide.onclose=()=>guide.remove();document.body.appendChild(guide);guide.showModal();
+  });
   installBootProgress();
 
   window.addEventListener('click', handleWindowCapture, true);

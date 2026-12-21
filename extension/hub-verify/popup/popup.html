@@ -10,7 +10,7 @@
   <main>
     <header>
       <img class="logo" src="../assets/hub-logo.png" alt="HUB">
-      <div class="header-copy"><strong>HUB Verify</strong><span id="version">v1.0.9</span></div>
+      <div class="header-copy"><strong>HUB Verify</strong><span id="version">v1.0.13</span></div>
       <label class="language-picker" aria-label="Language"><select id="language"><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></select></label>
     </header>
     <section class="status-grid"><div class="status-row"><span class="dot" id="bloxdDot"></span><b id="bloxdLabel">Bloxd</b><em id="bloxdStatus">not detected</em></div><div class="status-row"><span class="dot on"></span><b id="modeLabel">Mode</b><em id="modeValue">Full Relay</em></div></section>
@@ -18,10 +18,12 @@
     <section class="card"><small id="syncKicker">ACCOUNT VERIFICATION</small><strong class="counter" id="assertionCount">0</strong><p id="latestAssertion">No new verification data processed yet.</p></section>
     <section class="card"><small id="liveKicker">TOURNAMENT LIVE SYNC</small><strong class="counter" id="liveCount">0</strong><p id="latestLive">No tournament events relayed yet.</p></section>
     <section class="card" id="uploadCard"><small id="hubKicker">HUB CONNECTION</small><strong id="uploadStatus">Ready</strong><p id="uploadText">The HUB relay is ready.</p></section>
+    <section class="card"><small id="identityKicker">SIGNED IDENTITY V2</small><strong id="identityState">Ready for the new World Code</strong><p id="identityDetail"></p></section>
     <div class="actions"><button id="openHub">OPEN HUB</button><button id="openBloxd" class="accent">OPEN BLOXD</button></div>
     <button id="clear" class="link-button">Reset diagnostic counters</button>
     <p class="privacy" id="privacy">HUB Verify works silently in the background, never types into Bloxd chat and never takes keyboard focus.</p>
   </main>
   <script src="popup.js"></script>
+  <script src="identity-status.js"></script>
 </body>
 </html>
