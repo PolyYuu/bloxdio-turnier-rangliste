@@ -78,6 +78,16 @@ def cases(b):
             p.locator('#cupIndividualRows [data-v3-cup-player-id]').last.click()
             check('SampleTwo' in p.locator('#cupPlayerDetailTitle').text_content(),'second profile')
             finish(p)
+    def translations():
+        p=begin(b,language='en',path='index.html#overview')
+        for lang,text in [('de','Anmelden'),('fr','Se connecter'),('en','Log in')]:
+            p.click('#languageButton')
+            p.click(f'#languageMenu [data-lang="{lang}"]')
+            check(p.locator('#loginDemoButton').text_content()==text, 'header translated '+lang)
+            check(p.locator('#languageButton').get_attribute('aria-expanded')=='false','menu state')
+            check(not p.locator('.next-cup-cta').is_visible(),'no inactive signup')
+            check(not p.locator('.cup-priority em').inner_text().strip(),'no stale live status')
+        finish(p)
     def access():
         for page in ['profile','admin']:
             p=begin(b,path='index.html#'+page)
@@ -154,6 +164,10 @@ def cases(b):
         p=begin(b,'admin','live',path='index.html#admin')
         check(p.locator('#v3AdminCupSelect option').count()==4,'admin retains test cups')
         check(p.locator('#v3AdminCupSelect').text_content().count('[TEST]')==2,'admin test labels')
+        p.locator('[data-page=admin] [data-i18n="admin.createCup"]').click()
+        check(p.locator('#v3CupCreate select[name=status]').input_value()=='draft','new cups begin as drafts')
+        check(not p.evaluate('requests.some(r=>r.name==="admin_create_cup")'),'no unconfirmed create')
+        p.locator('.v3-modal-backdrop:has(#v3CupCreate) [data-v3-close]').click()
         p.locator('#v3LiveSyncButton').click()
         check(p.locator('#v3LiveSyncKey').get_attribute('type')=='password','key hidden')
         check('Snapshot und END' in p.locator('.v3-live-health').text_content(),'incomplete match notice')
@@ -173,7 +187,7 @@ def cases(b):
             else:check('play.html' not in p.url,'PLAY requires verified account')
             finish(p)
     failed=[]
-    for f in [public,access,signup,scoring,administration,play]:
+    for f in [public,translations,access,signup,scoring,administration,play]:
         try:
             f()
             print('PASS',f.__name__)
