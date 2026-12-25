@@ -1,0 +1,60 @@
+.hub-links,.hub-transfer,.hub-return{border:1px solid #7356bd55;border-radius:13px;background:linear-gradient(112deg,#30195c66,#10102970);color:#e8e1ff;padding:16px;margin:12px 0 20px;box-sizing:border-box}
+.hub-link-tools,.hub-filters,.hub-transfer details>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hub-link-tools{justify-content:space-between;align-items:end;gap:14px}
+.hub-link-tools label{display:grid;gap:7px;min-width:0;max-width:100%;font-size:11px;font-weight:700;color:#c5b7df}
+.hub-link-tools select,.hub-transfer input{font:inherit;background:#130b2e;border:1px solid #7352b099;color:#fff;border-radius:8px;font-size:13px;padding:9px 10px;max-width:100%;min-width:0;min-height:40px;box-sizing:border-box}
+.hub-link-tools select{width:clamp(170px,24vw,310px);text-overflow:ellipsis}
+.hub-filters{flex:1}
+.hub-filters button,.hub-link-tools [data-refresh]{border:1px solid #7558ac66;background:#150d2f;border-radius:9px;color:#cfc5ea;cursor:pointer;min-height:40px;font:inherit;font-weight:700;font-size:12px;padding:8px 12px}
+.hub-filters button:hover,.hub-link-tools [data-refresh]:hover{border-color:#ae93ff}
+.hub-filters button[aria-pressed=true]{color:white;border-color:#9673ed;background:#523596}
+.hub-filters button[data-link-filter=linked]{color:#87eed3}
+.hub-filters button[data-link-filter=missing]{color:#ffd992}
+.hub-filters [hidden],.hub-transfer [hidden],.v3-admin-password button[hidden]{display:none!important}
+.hub-link-note,.hub-transfer p,.v3-admin-password small,.hub-return p,.hub-return>a{display:block;color:#b9adcf;font:500 12px/1.5 Inter,Arial,sans-serif;letter-spacing:normal;text-transform:none;margin:10px 0 0}
+.hub-link-badge{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:4px 7px;margin-top:6px;background:#a49abb1f;color:#c1b6d9;font-size:11px;line-height:1.35;font-weight:750}
+.hub-link-badge[data-state=linked]{color:#7df3cc;background:#1bcf971c}
+.hub-link-badge[data-state=missing]{color:#ffd890;background:#efb63419}
+.hub-link-badge[data-state=review]{color:#ffa0ab;background:#f5517219}
+.hub-transfer{margin:12px 0;padding:13px}
+.hub-transfer .hub-link-badge{margin:0}
+.hub-transfer details,.hub-transfer details>div,.hub-transfer output{margin-top:10px}
+.hub-transfer summary,.hub-return summary{font:700 13px/1.45 Inter,Arial,sans-serif;cursor:pointer;color:#76e9de}
+.hub-transfer input{flex:1;min-width:120px}
+.hub-transfer output{display:block;font:600 13px/1.55 Inter,Arial,sans-serif;color:#f5d894}
+.hub-transfer output:empty{display:none}
+.v3-admin-password small{margin:0 0 6px;grid-column:1/-1}
+.v3-admin-password button:not([hidden]){grid-column:1/-1}
+.hub-return{padding:12px 14px;margin:14px 0}
+.hub-return p,.hub-return>a{font-size:13px}
+.hub-return>a{color:#7dede2;text-decoration:underline}
+.hub-filters button:focus-visible,.hub-link-tools select:focus-visible,.hub-transfer summary:focus-visible,.hub-return summary:focus-visible{outline:2px solid #74f5d9;outline-offset:3px}
+@media (max-width:900px){
+ .hub-links{padding:12px}.hub-link-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .hub-link-tools select{width:100%}.hub-filters{grid-column:1/-1;grid-row:2;gap:6px}
+ .hub-filters button,.hub-link-tools [data-refresh]{padding:7px 9px}
+ #v3AdminPlayersPanel .v3-admin-account-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+ #v3AdminPlayersPanel .v3-admin-account-player{grid-row:1/3}
+ #v3AdminPlayersPanel .v3-account-status{justify-self:end}
+ #v3AdminPlayersPanel .v3-admin-account-row .ghost-button{grid-column:2}
+ #v3AdminPlayersPanel>.panel-header{flex-wrap:wrap;gap:12px}
+ #v3AdminPlayersPanel .v3-admin-player-search{min-width:0;max-width:100%}
+ .v3-admin-password{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:500px){
+ .register-card,.register-shell{min-width:0}.register-shell{padding:12px}
+ .register-card .register-topbar{flex-wrap:wrap;gap:12px}
+ .register-card .topbar-actions{flex-wrap:wrap;justify-content:space-between;gap:8px;min-width:0}
+}
+.hub-links{margin:8px 18px 22px}
+#v3AdminPlayersPanel .v3-admin-account-player strong{font-size:13px}
+#v3AdminPlayersPanel .v3-admin-account-player small{font-size:10px;line-height:1.35}
+#v3AdminPlayersPanel .v3-account-status{font-size:10px}
+#v3AdminPlayersPanel .v3-account-metric b{font-size:12px}
+#v3AdminPlayersPanel .v3-account-metric span{font-size:9px}
+@media (max-width:500px){
+ .hub-links{margin:0 10px 18px}
+ .hub-link-tools{grid-template-columns:1fr}
+ .hub-link-tools [data-refresh]{width:100%;min-height:36px}
+ .hub-filters button{flex:1}
+}

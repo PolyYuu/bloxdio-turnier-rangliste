@@ -12,6 +12,7 @@
 
   const I18N = {
     de: {
+      returning:"Beim ersten Turnier dabei gewesen?",previous:"Dein HUB-Konto existiert schon. Betritt mit dem ursprünglichen Bloxd-Konto und dem damaligen Namen die Turnierlobby. Bei geändertem Namen, vergessenem Passwort oder verlorenem Konto wende dich an die Turnierleitung. Du brauchst keine neue Registrierung.",backLogin:"Zum HUB-Login",
       title:"HUB · Bloxd verknüpfen",back:"← HUB",eyebrow:"HUB · BLOXD ACCOUNT",heading:"ACCOUNT VERKNÜPFEN",intro:"Vor der Bloxd-Verifizierung bekommt dein HUB-Account noch keinen Spielernamen. Dein echter Name wird erst übernommen, wenn deine permanente Bloxd-ID bestätigt wurde.",
       tabBloxd:"TUTORIAL",codeLabel:"REGISTRIERUNGSCODE",codePlaceholder:"8 Zeichen",password:"PASSWORT",passwordRepeat:"PASSWORT WIEDERHOLEN",createAccount:"ACCOUNT ERSTELLEN",getCode:"CODE HOLEN",
       tutorialTrigger:"WIE VERIFIZIERE ICH MICH?",tutorialKicker:"BLOXD VERIFIZIERUNG",tutorialStep:(n)=>`SCHRITT ${n}`,tutorialBack:"ZURÜCK",tutorialNext:"WEITER",tutorialDone:"FERTIG",
@@ -25,6 +26,7 @@
       bloxdHelp:"In Bloxd: /register → 8-Zeichen-Code hier eingeben.",sessionFail:"Account erstellt, aber Sitzung konnte nicht gestartet werden.",signupFail:"Account konnte nicht erstellt werden.",verifiedProfile:(n)=>`Profil ${n||"Bloxd-Spieler"} erfolgreich verifiziert.`,needCode:"Bitte gib deinen Registrierungscode ein.",passMin:"Das Passwort muss mindestens 8 Zeichen lang sein.",passMismatch:"Die Passwörter stimmen nicht überein.",shortLen:"Der Registrierungscode muss 8 Zeichen lang sein.",error:"Fehler"
     },
     en: {
+      returning:"Played in the first tournament?",previous:"You already have a HUB account. Join the tournament lobby with your original Bloxd account and name. For name changes, a forgotten password or a lost account, contact the organiser before registering again.",backLogin:"Back to HUB login",
       title:"HUB · Link Bloxd",back:"← HUB",eyebrow:"HUB · BLOXD ACCOUNT",heading:"LINK ACCOUNT",intro:"Before Bloxd verification, your HUB account does not have a player name yet. Your real name is added only after your permanent Bloxd ID has been confirmed.",
       tabBloxd:"TUTORIAL",codeLabel:"REGISTRATION CODE",codePlaceholder:"8 characters",password:"PASSWORD",passwordRepeat:"REPEAT PASSWORD",createAccount:"CREATE ACCOUNT",getCode:"GET CODE",
       tutorialTrigger:"HOW DO I VERIFY?",tutorialKicker:"BLOXD VERIFICATION",tutorialStep:(n)=>`STEP ${n}`,tutorialBack:"BACK",tutorialNext:"NEXT",tutorialDone:"DONE",
@@ -38,6 +40,7 @@
       bloxdHelp:"In Bloxd: /register → enter the 8-character code here.",sessionFail:"Account created, but the session could not be started.",signupFail:"Account could not be created.",verifiedProfile:(n)=>`Profile ${n||"Bloxd player"} verified successfully.`,needCode:"Please enter your registration code.",passMin:"The password must be at least 8 characters long.",passMismatch:"The passwords do not match.",shortLen:"The registration code must be 8 characters long.",error:"Error"
     },
     fr: {
+      returning:"Tu as joué au premier tournoi ?",previous:"Tu as déjà un compte HUB. Rejoins le salon avec ton compte Bloxd et ton nom d’origine. En cas de changement de nom, de mot de passe oublié ou de compte perdu, contacte l’organisation avant de te réinscrire.",backLogin:"Retour à la connexion",
       title:"HUB · Lier Bloxd",back:"← HUB",eyebrow:"HUB · COMPTE BLOXD",heading:"LIER LE COMPTE",intro:"Avant la vérification Bloxd, ton compte HUB n’a pas encore de nom de joueur. Ton vrai nom est ajouté uniquement après confirmation de ton identifiant Bloxd permanent.",
       tabBloxd:"TUTORIAL",codeLabel:"CODE D’INSCRIPTION",codePlaceholder:"8 caractères",password:"MOT DE PASSE",passwordRepeat:"RÉPÉTER LE MOT DE PASSE",createAccount:"CRÉER LE COMPTE",getCode:"OBTENIR LE CODE",
       tutorialTrigger:"COMMENT ME VÉRIFIER ?",tutorialKicker:"VÉRIFICATION BLOXD",tutorialStep:(n)=>`ÉTAPE ${n}`,tutorialBack:"RETOUR",tutorialNext:"SUIVANT",tutorialDone:"TERMINÉ",
@@ -78,6 +81,9 @@
   function setLanguage(next){
     lang=['de','en','fr'].includes(next)?next:'de';localStorage.setItem('sg-lang',lang);localStorage.setItem('hub_language',lang);localStorage.setItem('hubLang',lang);document.documentElement.lang=lang;document.title=t('title');
     $$('[data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+    $('#returnLabel').textContent=t('returning');
+    $('#returnCopy').textContent=t('previous');
+    $('#returnLogin').textContent=t('backLogin');
     $('#backHub').textContent=t('back');$('#eyebrow').textContent=t('eyebrow');$('#title').textContent=t('heading');$('#intro').textContent=t('intro');$('#tabBloxd').textContent=t('tabBloxd');$('#registrationCodeLabel').textContent=t('codeLabel');$('#registrationCode').placeholder=t('codePlaceholder');$('#passwordLabel').textContent=t('password');$('#passwordRepeatLabel').textContent=t('passwordRepeat');$('#submitBloxd').textContent=t('createAccount');$('#getBloxdCode').textContent=t('getCode');$('#bloxdHelp').innerHTML=t('bloxdHelp').replace('/register','<strong>/register</strong>');renderTutorial();
   }
 

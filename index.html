@@ -797,6 +797,8 @@ body:before{z-index:-4;opacity:.44}
 #renameButton{display:none!important}
 </style>
   <link href="competition.css?v=2" rel="stylesheet">
+  <link rel="stylesheet" href="check-in.css?v=1">
+  <script src="check-in.js?v=1"></script>
 </head>
 <body>
   <div class="wallpaper" aria-hidden="true"></div>
@@ -2369,6 +2371,10 @@ window.HubAPI = (() => {
         <div class="v3-form-error" id="v3AuthError"></div>
         <button class="cta-button wide" type="submit">${isLogin?copy('Log in','Anmelden','Se connecter'):copy('Create account','Account erstellen','Créer un compte')}</button>
       </form>
+      <details class="hub-return"><summary>${copy('Played in the first tournament or lost access?','Schon beim ersten Turnier dabei oder Zugang verloren?','Premier tournoi ou accès perdu ?')}</summary>
+        <p>${copy('Use your existing HUB login. Join the tournament lobby with your original Bloxd account and the same name. If your name changed, you lost access or need a password, contact the organiser before registering again.','Nutze deinen bisherigen HUB-Login. Betritt die Turnierlobby mit deinem ursprünglichen Bloxd-Konto unter dem damaligen Namen. Bei neuem Namen, verlorenem Zugang oder fehlendem Passwort hilft dir die Turnierleitung. Lege kein zweites Konto an.','Utilise ton compte HUB existant. Rejoins le salon avec ton compte Bloxd et ton nom d’origine. Si ton nom a changé, si tu as perdu ton accès ou ton mot de passe, contacte l’organisation avant de te réinscrire.')}</p>
+        <a href="https://bloxd.io/play/classic_playerSchematic%7CHT_Y95VcEQaUBLbTc24H7?lobby=1" target="_blank" rel="noopener noreferrer">${copy('Open tournament lobby','Turnierlobby öffnen','Ouvrir le salon du tournoi')} ↗</a>
+      </details>
       <button class="text-button v3-auth-switch" type="button" id="v3AuthSwitch">${isLogin?copy('No account yet? Register','Noch kein Account? Registrieren','Pas encore de compte ? S’inscrire'):copy('Already registered? Log in','Bereits registriert? Anmelden','Déjà inscrit ? Se connecter')}</button>
     </section>`);
     $('#v3AuthSwitch',m).onclick=()=>{if(isLogin){location.href='register.html';return;}openAuth('login');};
@@ -3694,31 +3700,47 @@ window.HubAPI = (() => {
     let nav=$('#v3AdminPrimaryNav');
     if(!nav){nav=document.createElement('div');nav.id='v3AdminPrimaryNav';nav.className='v3-admin-primary-nav';nav.innerHTML=`<div class="v3-admin-primary-tabs"><button type="button" data-v3-admin-section="cups">${copy('Cup management','Cup-Verwaltung','Gestion des Cups')}</button><button type="button" data-v3-admin-section="players">${copy('Players','Spieler','Joueurs')} <i id="v3AdminOnlineBadge"></i></button></div>`;hero.insertAdjacentElement('afterend',nav);}
     let panel=$('#v3AdminPlayersPanel');
-    if(!panel){panel=document.createElement('section');panel.id='v3AdminPlayersPanel';panel.className='panel v3-admin-accounts-panel';panel.hidden=true;panel.innerHTML=`<header class="panel-header"><div><span class="eyebrow">ADMIN · ACCOUNTS</span><h2>${copy('Player management','Spielerverwaltung','Gestion des joueurs')}</h2><p class="v3-admin-subcopy">${copy('Every player who has ever logged in to the HUB. Online players are listed first.','Alle Spieler, die sich jemals im HUB eingeloggt haben. Online-Spieler stehen immer oben.','Tous les joueurs connectés au HUB au moins une fois.')}</p></div><label class="v3-admin-player-search"><span>${copy('Search player','Spieler suchen','Rechercher')}</span><input id="v3AdminAccountSearch" type="search" placeholder="${copy('Name …','Name …','Nom …')}"></label></header><div class="v3-account-group"><div class="v3-account-group-title"><strong>${copy('Online','Online','En ligne')}</strong><span id="v3AdminAccountOnlineCount">0</span></div><div id="v3AdminAccountOnline" class="v3-admin-account-list"></div></div><div class="v3-account-group"><div class="v3-account-group-title"><strong>${copy('Offline','Offline','Hors ligne')}</strong><span id="v3AdminAccountOfflineCount">0</span></div><div id="v3AdminAccountOffline" class="v3-admin-account-list"></div></div>`;nav.insertAdjacentElement('afterend',panel);$('#v3AdminAccountSearch',panel)?.addEventListener('input',()=>renderAdminAccountPlayers(false));}
+    if(!panel){panel=document.createElement('section');panel.id='v3AdminPlayersPanel';panel.className='panel v3-admin-accounts-panel';panel.hidden=true;panel.innerHTML=`<header class="panel-header"><div><span class="eyebrow">ADMIN · ACCOUNTS</span><h2>${copy('Player management','Spielerverwaltung','Gestion des joueurs')}</h2><p class="v3-admin-subcopy">${copy('Active HUB accounts, online players first.','Aktive HUB-Konten, zuerst die Spieler, die online sind.','Comptes HUB actifs, joueurs en ligne en premier.')}</p></div><label class="v3-admin-player-search"><span>${copy('Search player','Spieler suchen','Rechercher')}</span><input id="v3AdminAccountSearch" type="search" placeholder="${copy('Name …','Name …','Nom …')}"></label></header><div class="v3-account-group"><div class="v3-account-group-title"><strong>${copy('Online','Online','En ligne')}</strong><span id="v3AdminAccountOnlineCount">0</span></div><div id="v3AdminAccountOnline" class="v3-admin-account-list"></div></div><div class="v3-account-group"><div class="v3-account-group-title"><strong>${copy('Offline','Offline','Hors ligne')}</strong><span id="v3AdminAccountOfflineCount">0</span></div><div id="v3AdminAccountOffline" class="v3-admin-account-list"></div></div>`;nav.insertAdjacentElement('afterend',panel);$('#v3AdminAccountSearch',panel)?.addEventListener('input',()=>renderAdminAccountPlayers(false));}
+    if(panel.dataset.locale!==copy('en','de','fr')){
+      panel.dataset.locale=copy('en','de','fr');
+      panel.querySelector('h2').textContent=copy('Player management','Spielerverwaltung','Gestion des joueurs');
+      panel.querySelector('.v3-admin-subcopy').textContent=copy('Active HUB accounts, online players first.','Aktive HUB-Konten, zuerst die Spieler, die online sind.','Comptes HUB actifs, joueurs en ligne en premier.');
+      panel.querySelector('.v3-admin-player-search span').textContent=copy('Search player','Spieler suchen','Rechercher');
+      panel.querySelector('input').placeholder=copy('Name …','Name …','Nom …');
+      const groups=panel.querySelectorAll('.v3-account-group-title strong');
+      groups[0].textContent=copy('Online','Online','En ligne');groups[1].textContent=copy('Offline','Offline','Hors ligne');
+      nav.querySelector('[data-v3-admin-section="cups"]').textContent=copy('Cup management','Cup-Verwaltung','Gestion des Cups');
+      nav.querySelector('[data-v3-admin-section="players"]').firstChild.textContent=copy('Players','Spieler','Joueurs')+' ';
+    }
+    if(live.isAdmin && live.session)globalThis.HubCheckIn?.controls(panel,real.adminCups.filter(c=>!competition.isFixture(c.id)),copy,renderAdminAccountPlayers);
   }
   function setAdminSection(section){
     real.adminSection=section==='players'?'players':'cups';ensureAdminPrimaryNav();
     $$('#v3AdminPrimaryNav [data-v3-admin-section]').forEach(b=>b.classList.toggle('active',b.dataset.v3AdminSection===real.adminSection));
     const cupMode=real.adminSection==='cups';$('.admin-overview-v2')?.toggleAttribute('hidden',!cupMode);$('.admin-workbench')?.toggleAttribute('hidden',!cupMode);$('#v3AdminPlayersPanel')?.toggleAttribute('hidden',cupMode);const sel=$('#v3AdminCupSelect');if(sel)sel.hidden=!cupMode;
-    if(!cupMode)renderAdminAccountPlayers(true);
+    if(!cupMode)return renderAdminAccountPlayers(true);
   }
   function adminAccountRow(p){
     const ranked=!!p.is_ranked,rankText=ranked?`${core.rankLabel(core.rankKey(Number(p.rating)))} · ${Math.round(Number(p.rating))}`:`Unranked · ${Number(p.placement_games||0)}/15 · Hidden Elo ${Math.round(Number(p.rating||0))}`;
-    return `<div class="v3-admin-account-row ${p.is_online?'online':''}"><span class="v3-admin-account-player">${avatarImg(p,'social-avatar pixel-avatar')}<div><strong>${esc(p.current_name)}</strong><small>${rankText}</small></div></span><span class="v3-account-status ${p.is_online?'online':'offline'}">${p.is_online?'● ONLINE':'OFFLINE'}</span><span class="v3-account-metric"><span>${copy('Rating','Rating','Rating')}</span><b>${Math.round(Number(p.rating||0))}</b></span><span class="v3-account-metric"><span>${copy('Last seen','Zuletzt gesehen','Dernière activité')}</span><b>${esc(relativeSeen(p.last_seen))}</b></span><button class="ghost-button" type="button" data-v3-manage-global="${p.id}">${copy('Edit','Bearbeiten','Modifier')}</button></div>`;
+    return `<div class="v3-admin-account-row ${p.is_online?'online':''}"><span class="v3-admin-account-player">${avatarImg(p,'social-avatar pixel-avatar')}<div><strong>${esc(p.current_name)}</strong><small>${rankText}</small>${globalThis.HubCheckIn?.badge(p.linkState,copy)||''}</div></span><span class="v3-account-status ${p.is_online?'online':'offline'}">${p.is_online?'● ONLINE':'OFFLINE'}</span><span class="v3-account-metric"><span>${copy('Rating','Rating','Rating')}</span><b>${Math.round(Number(p.rating||0))}</b></span><span class="v3-account-metric"><span>${copy('Last seen','Zuletzt gesehen','Dernière activité')}</span><b>${esc(relativeSeen(p.last_seen))}</b></span><button class="ghost-button" type="button" data-v3-manage-global="${p.id}">${copy('Edit','Bearbeiten','Modifier')}</button></div>`;
   }
   let adminAccountRequest=0;
   async function renderAdminAccountPlayers(fetchFresh=true){
     if(!live.session||!live.isAdmin)return;ensureAdminPrimaryNav();
-    const request=++adminAccountRequest,userId=live.session.user?.id;
+    const update=fetchFresh||!real.adminAccounts.length;
+    const request=update?++adminAccountRequest:adminAccountRequest,userId=live.session.user?.id;
     const isCurrent=()=>request===adminAccountRequest&&live.session&&live.isAdmin&&live.session.user?.id===userId;
     try{
-      if(fetchFresh||!real.adminAccounts.length){
-        const accounts=await api.adminGetAccountPlayers();
+      if(update){
+        const cup=$('#hubLinkCup')?.value||'';
+        const [accounts,links]=await Promise.all([api.adminGetAccountPlayers(),globalThis.HubCheckIn?.snapshot(api,cup)]);
         if(!isCurrent())return;
         real.adminAccounts=accounts||[];
+        real.linkSnapshot=links;
       }
       const q=String($('#v3AdminAccountSearch')?.value||'').trim().toLowerCase();
-      const rows=real.adminAccounts.filter(p=>!q||String(p.current_name||'').toLowerCase().includes(q));
+      const checked=globalThis.HubCheckIn?.filter($('#v3AdminPlayersPanel'),real.adminAccounts,real.linkSnapshot,copy)??real.adminAccounts;
+      const rows=checked.filter(p=>!q||String(p.current_name||'').toLowerCase().includes(q));
       const on=rows.filter(p=>p.is_online),off=rows.filter(p=>!p.is_online);
       $('#v3AdminOnlineBadge').textContent=String(real.adminAccounts.filter(p=>p.is_online).length||'');
       $('#v3AdminAccountOnlineCount').textContent=String(on.length);
@@ -3726,7 +3748,8 @@ window.HubAPI = (() => {
       $('#v3AdminAccountOnline').innerHTML=on.length?on.map(adminAccountRow).join(''):`<p class="v3-empty">${copy('No logged-in players are online right now.','Gerade ist kein eingeloggter Spieler online.','Aucun joueur en ligne.')}</p>`;
       $('#v3AdminAccountOffline').innerHTML=off.length?off.map(adminAccountRow).join(''):`<p class="v3-empty">${copy('No player profiles match the search.','Keine Spielerprofile passen zur Suche.','Aucun profil ne correspond à la recherche.')}</p>`;
     }catch(e){
-      if(!isCurrent())return;real.adminAccounts=[];
+      if(!isCurrent())return;real.adminAccounts=[];real.linkSnapshot=null;
+      globalThis.HubCheckIn?.filter($('#v3AdminPlayersPanel'),[],null,copy);
       $('#v3AdminAccountOnline').innerHTML='';
       $('#v3AdminOnlineBadge').textContent='';
       $('#v3AdminAccountOnlineCount').textContent='0';$('#v3AdminAccountOfflineCount').textContent='0';
@@ -3738,8 +3761,8 @@ function ensureAdminSelector(){let s=$('#v3AdminCupSelect');if(s)return s;const 
     const actor=live.session?.user?.id;
     if(!live.isAdmin)return;ensureAdminPrimaryNav();$('.admin-cup-lifecycle')?.remove();
     const sel=ensureAdminSelector();if(sel)sel.innerHTML=real.adminCups.map(c=>`<option value="${c.id}" ${c.id===real.adminCupId?'selected':''}>${competition.isFixture(c.id)?'[TEST] ':''}${esc(c.name)}</option>`).join('');
-    setAdminSection(real.adminSection);
-    if(real.adminSection==='players'){await renderAdminAccountPlayers(true);return;}
+    const accounts=setAdminSection(real.adminSection);
+    if(real.adminSection==='players'){await accounts;return;}
     const cup=adminCup();
     if(!cup){const work=$('.admin-workbench');if(work){work.hidden=false;work.innerHTML=`<div class="v3-empty" style="padding:32px"><h2>${copy('No Cup created yet.','Noch kein Cup erstellt.','Aucun Cup créé.')}</h2><button class="cta-button" data-i18n="admin.createCup">+ ${copy('Create Cup','Cup erstellen','Créer un Cup')}</button></div>`;}return;}
     const data=await cupData(cup.id,true);if(!live.isAdmin||cup.id!==real.adminCupId||actor!==live.session?.user?.id)return;real.adminRound=Math.max(1,Math.min(Number(cup.current_round),real.adminRound||Number(cup.editing_round)||1));
@@ -4008,9 +4031,10 @@ Player3: k:1 dm:0 w:1, Player4: k:2 dm:1 w:0"></textarea><div class="v3-form-err
     const m=document.createElement('div');m.className='v3-modal-backdrop';m.innerHTML=`<section class="v3-modal v3-player-admin-modal"><button class="modal-close" data-v3-close>×</button><span class="eyebrow">ADMIN · PLAYER</span><div class="v3-admin-player-head">${avatarImg(gp,'v3-admin-avatar pixel-avatar')}<div><h2>${esc(gp.current_name)}</h2><small>${gp.is_ranked?`${rankName(gp)} · ${Math.round(Number(gp.rating))}`:`Unranked · ${gp.placement_games}/15`}</small>${!gp.is_ranked?`<small class="v3-hidden-elo">Hidden Elo: ${Number(gp.rating).toFixed(1)}</small>`:''}</div></div>
       <form id="v3AdminPlayerForm"><label><span>${copy('Ingame name','Ingame-Name','Pseudo')}</span><input name="name" value="${esc(gp.current_name)}" required></label><div class="v3-admin-stat-grid"><label><span>${copy('Current rating','Aktuelles Rating','Rating actuel')}</span><input name="rating" type="number" min="0" max="3000" value="${Math.round(Number(gp.rating))}"></label><label><span>Peak Rating</span><input name="peak_rating" type="number" min="0" max="3000" value="${Math.round(Number(gp.peak_rating||gp.rating||0))}"></label>${fields.map(f=>`<label><span>${label[f]}</span><input name="${f}" type="number" min="0" value="${Number(stats?.[f]||0)}"></label>`).join('')}</div><p class="v3-admin-help">${copy('Manual rating and stat changes become the new baseline. Future games continue from these values.','Manuelle Rating- und Stats-Änderungen sind der neue Ausgangspunkt. Zukünftige Games rechnen von diesen Werten normal weiter.','Les modifications deviennent la nouvelle base.')}</p><div class="v3-form-error"></div><button class="cta-button wide">${copy('Save player data','Spielerdaten speichern','Enregistrer')}</button></form>
       <div class="v3-admin-player-actions"><button class="ghost-button" data-v3-edit-admin-avatar>${copy('Edit avatar','Avatar bearbeiten','Modifier avatar')}</button><button class="ghost-button" data-v3-reset-admin-avatar>${copy('Reset avatar','Avatar zurücksetzen','Réinitialiser avatar')}</button><button class="ghost-button danger" data-v3-reset-stats>${copy('Reset career stats','Career-Stats zurücksetzen','Réinitialiser stats')}</button></div>
-      <div class="v3-admin-password"><label><span>${copy('Account password','Account-Passwort','Mot de passe du compte')}</span><input id="v3AdminNewPassword" type="password" minlength="8" placeholder="••••••••"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="secondary-button" data-v3-create-account>${copy('Create HUB account','HUB-Account erstellen','Créer compte HUB')}</button><button class="secondary-button" data-v3-admin-password>${copy('Set password','Passwort setzen','Définir')}</button></div></div>
+      <div class="v3-admin-password"><label><span>${copy('Account password','Account-Passwort','Mot de passe du compte')}</span><input id="v3AdminNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="••••••••"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="secondary-button" data-v3-create-account>${copy('Create HUB account','HUB-Account erstellen','Créer compte HUB')}</button><button class="secondary-button" data-v3-admin-password>${copy('Set password','Passwort setzen','Définir')}</button></div></div>
       <button class="ghost-button danger wide" data-v3-delete-player>${copy('Delete player profile/account','Spielerprofil/Account löschen','Supprimer profil/compte')}</button>
     </section>`;document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.closest('[data-v3-close]'))m.remove();};
+    globalThis.HubCheckIn?.edit(m,gp,api,copy,()=>live.isAdmin&&live.session?.user?.id===userId);
     $('#v3AdminPlayerForm',m).onsubmit=async e=>{e.preventDefault();e.submitter.disabled=true;const f=new FormData(e.currentTarget);try{if(String(f.get('name')).trim()!==gp.current_name)await api.adminRenamePlayer(gp.id,String(f.get('name')).trim());await api.adminSetRating(gp.id,Number(f.get('rating')));await api.adminSetPeak(gp.id,Number(f.get('peak_rating')));const payload={};fields.forEach(k=>payload[k]=Number(f.get(k)||0));await api.adminSetStats(gp.id,payload);if(live.player?.id===gp.id){live.player=await api.getMyProfile();try{live.stats=await api.getCareerStatsFor(gp.id);}catch(_){}}toast(copy('Player data saved. Games now also control placement/ranked status.','Spielerdaten gespeichert. Die Games steuern jetzt ebenfalls Placement-/Ranked-Status.','Données enregistrées.'));m.remove();live.globalPlayers=await api.getGlobalPlayers();real.adminAccounts=[];if(real.adminSection==='players')await renderAdminAccountPlayers(true);else await refreshCups();}catch(err){$('.v3-form-error',m).textContent=err.message;e.submitter.disabled=false;}};
     $('[data-v3-reset-admin-avatar]',m).onclick=async()=>{try{await api.adminResetAvatar(gp.id);toast(copy('Avatar reset. Player will be notified on next login.','Avatar zurückgesetzt. Der Spieler wird beim nächsten Login benachrichtigt.','Avatar réinitialisé.'));live.globalPlayers=await api.getGlobalPlayers();real.adminAccounts=[];m.remove();if(real.adminSection==='players')await renderAdminAccountPlayers(true);else await renderAdminLive();}catch(err){toast(err.message,true);}};
     $('[data-v3-edit-admin-avatar]',m).onclick=()=>openAdminAvatarEditor(gp,m);
@@ -4086,7 +4110,11 @@ Player3: k:1 dm:0 w:1, Player4: k:2 dm:1 w:0"></textarea><div class="v3-form-err
 
   $('#friendSearchInput')?.addEventListener('input',e=>{e.stopImmediatePropagation();scheduleFriendSearch(e.target.value);},true);$('#friendSearchButton')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();renderFriendSearch($('#friendSearchInput')?.value||'');},true);
   function invalidateAccountViews(){
-    clearTimeout(friendSearchTimer);++friendSearchRequest;++adminAccountRequest;++socialRequest;real.adminAccounts=[];real.social=null;
+    clearTimeout(friendSearchTimer);++friendSearchRequest;++adminAccountRequest;++socialRequest;real.adminAccounts=[];real.social=null;real.linkSnapshot=null;
+    if(globalThis.HubCheckIn){
+      document.querySelectorAll('.hub-links,.v3-modal-backdrop:has(.v3-player-admin-modal)').forEach(el=>el.remove());
+      const search=$('#v3AdminAccountSearch');if(search)search.value='';
+    }
     const results=$('#friendSearchResults');if(results)results.innerHTML='';
     renderSocial();
     for(const id of ['v3AdminAccountOnline','v3AdminAccountOffline','v3AdminOnlineBadge']){const el=$('#'+id);if(el)el.textContent='';}
@@ -4245,6 +4273,9 @@ Player3: k:1 dm:0 w:1, Player4: k:2 dm:1 w:0"></textarea><div class="v3-form-err
       // Do not guess auth timing: explicitly wait for the real session/profile restore.
       try{await core.restoreAuth(false);}catch(_){}
       await refreshForAuth();
+      if(new URLSearchParams(location.search).get('login')==='1'&&!live.session&&!$('#v3AuthModal')){
+        $('#loginDemoButton')?.click();
+      }
       document.addEventListener('hub:auth-restored',()=>setTimeout(()=>refreshForAuth(),0));
       api.client.auth.onAuthStateChange(()=>{invalidateAccountViews();setTimeout(()=>refreshForAuth(),120);});
       setInterval(()=>{if(live.isAdmin&&real.adminSection==='players')renderAdminAccountPlayers(true);},15000);
@@ -4257,6 +4288,6 @@ Player3: k:1 dm:0 w:1, Player4: k:2 dm:1 w:0"></textarea><div class="v3-form-err
 
 </script>
 <!-- HUB V3.5 ONLINE PREVIEW -->
-<script src="pending-hub.js?v=2"></script>
+<script src="pending-hub.js?v=3"></script>
 </body>
 </html>

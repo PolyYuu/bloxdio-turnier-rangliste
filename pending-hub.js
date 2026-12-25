@@ -187,7 +187,7 @@
   window.addEventListener('focus', installPlayNavigation);
   window.addEventListener('hub:registration-status-changed', installPlayNavigation);
 
-  load('pending-hub-core.js?v=2', () => {
+  load('pending-hub-core.js?v=3', () => {
     installPendingPublicProfileAccess();
     installPlayNavigation();
     load('profile-live-guard.js?v=2', () => {

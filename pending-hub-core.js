@@ -439,7 +439,7 @@
           <p class="hub-pending-browser-note">${t('bridgeBrowser')}</p>
           <div class="hub-pending-verify-actions">
             <a class="hub-pending-verify-button muted" download href="downloads/HUB-Verify-v1.0.13.zip">${t('bridgeDownload')} · 1.0.13</a>
-            <a class="hub-pending-verify-button primary" href="https://bloxd.io/play/classic_playerSchematic%7CtAblSWG4Pqc09SRAM8PS6/1" target="_blank" rel="noopener noreferrer">${t('bridgeOpenBloxd')}</a>
+            <a class="hub-pending-verify-button primary" href="https://bloxd.io/play/classic_playerSchematic%7CHT_Y95VcEQaUBLbTc24H7?lobby=1" target="_blank" rel="noopener noreferrer">${t('bridgeOpenBloxd')}</a>
           </div>
           <p class="hub-pending-route-note">${t('bridgeNote')}</p>
         </article>
